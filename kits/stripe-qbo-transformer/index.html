@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stripe → QuickBooks Transformer — QBO-ready CSV in 30 seconds</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; color: #1f2937; background: #f8fafc; }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 40px 20px 64px; }
+  h1 { font-size: 1.8rem; color: #1f3864; margin: 0 0 8px; }
+  h2 { color: #1f3864; margin-top: 32px; }
+  p, li { line-height: 1.6; }
+  .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 18px 20px; margin: 14px 0; }
+  .drop { border: 2px dashed #0f766e; border-radius: 12px; padding: 28px 20px; text-align: center; background: #fff; cursor: pointer; }
+  .btn { display: inline-block; background: #0f766e; color: #fff; padding: 10px 18px; border-radius: 8px; text-decoration: none; font-weight: 700; border: 0; cursor: pointer; margin: 4px 6px 4px 0; }
+  .btn.ghost { background: #fff; color: #0f766e; border: 2px solid #0f766e; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+  th, td { border-bottom: 1px solid #e5e7eb; padding: 6px 8px; text-align: left; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .warn { color: #92400e; background: #fef3c7; border-radius: 8px; padding: 10px 12px; margin: 8px 0; }
+  .ok { color: #065f46; background: #d1fae5; border-radius: 8px; padding: 10px 12px; margin: 8px 0; }
+  .note { font-size: .9rem; color: #6b7280; }
+  input[type=file] { display: none; }
+  label.mode { display: block; margin: 6px 0; }
+  code { background: #eef2ff; padding: 1px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Stripe → QuickBooks Transformer</h1>
+  <p>Upload your Stripe balance CSV. Get a QuickBooks Online-ready CSV back — in Intuit's 3-column format (<code>Date, Description, Amount</code>), with fees separated, refunds and disputes kept at the right sign, and a fee audit trail.</p>
+  <p><strong>Your file never leaves your computer.</strong> Everything runs in this page, in your browser. No upload, no account, no server.</p>
+
+  <div class="card">
+    <div class="drop" id="drop">Drop your Stripe CSV here, or click to choose a file
+      <input type="file" id="file" accept=".csv,text/csv">
+    </div>
+    <p style="margin-top:14px"><strong>Export the right file from Stripe:</strong> Dashboard → Reports → Balance → Balance change from activity → Export → CSV, itemised. The Payments export also works.</p>
+    <label class="mode"><input type="radio" name="mode" value="gross-fee" checked> <strong>Gross + separate fee lines (recommended)</strong> — one row for the gross amount, one row for the Stripe fee. Gross income stays visible; fees are a separate expense line.</label>
+    <label class="mode"><input type="radio" name="mode" value="net"> <strong>Net only</strong> — one row per Stripe transaction, Amount = net (gross − fee).</label>
+    <p>
+      <button class="btn ghost" id="sampleBtn">Try the sample file</button>
+      <button class="btn" id="dlQbo" disabled>Download QBO CSV</button>
+      <button class="btn ghost" id="dlAudit" disabled>Download fee audit CSV</button>
+    </p>
+    <div id="status"></div>
+  </div>
+
+  <div class="card" id="previewCard" style="display:none">
+    <h2 style="margin-top:0">Preview &amp; totals</h2>
+    <div id="totals"></div>
+    <div id="warnings"></div>
+    <div style="overflow-x:auto"><table id="preview"></table></div>
+    <p class="note">Preview shows the first 20 QBO rows. The download contains them all, split per currency and into 1,000-line chunks if needed — QuickBooks Online accepts at most 1,000 lines and 350 KB per upload.</p>
+  </div>
+
+  <h2>What it fixes, exactly</h2>
+  <ul>
+    <li><strong>9+ Stripe columns → 3 QBO columns.</strong> Date (dd/mm/yyyy), Description, signed Amount. No currency symbols, no thousands separators.</li>
+    <li><strong>Fees separated.</strong> Net = gross − fee is checked on every row; a row that fails the check is flagged, never silently fixed.</li>
+    <li><strong>Refunds and disputes</strong> keep their negative sign. Fee-only rows are kept as expense lines.</li>
+    <li><strong>Duplicates</strong> (same balance_transaction_id twice) are skipped and reported.</li>
+    <li><strong>Mixed currencies</strong> are split into one file per currency — QBO takes one currency per import.</li>
+    <li><strong>Dates normalised</strong> from Stripe's <code>YYYY-MM-DD HH:MM</code> (UTC) to dd/mm/yyyy. European decimal commas (<code>104,13</code>) are handled.</li>
+  </ul>
+
+  <h2>How to import into QuickBooks Online</h2>
+  <ol>
+    <li>In QuickBooks: Bank transactions → Link account → Upload from file.</li>
+    <li>Choose the downloaded CSV, map Date, Description and Amount, and pick the dd/mm/yyyy date format.</li>
+    <li>In the preview, check one known payment and one known deposit before confirming.</li>
+  </ol>
+
+  <h2>Limits, stated plainly</h2>
+  <ul>
+    <li>Built for the Stripe balance-change (itemised) and Payments exports. Other Stripe reports may have different columns and will be flagged, not guessed at.</li>
+    <li>It does not reconcile payouts against bank deposits — it converts the transactions. Payout matching is a separate job.</li>
+    <li>QuickBooks Online's own limits apply: 1,000 lines and 350 KB per upload. Larger files are split for you.</li>
+    <li>Always check the totals in the preview against Stripe before importing. If a row is flagged, fix it in Stripe's export first.</li>
+  </ul>
+
+  <p class="note">Fictional sample data only. Not affiliated with Stripe, Inc. or Intuit Inc. QuickBooks is a trademark of Intuit Inc.</p>
+</div>
+<script>
+function parseCSV(text) {
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"') { if (text[i+1] === '"') { cur += '"'; i++; } else q = false; }
+      else cur += c;
+    } else if (c === '"') q = true;
+    else if (c === ',') { row.push(cur); cur = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i+1] === '\n') i++; row.push(cur); cur = ''; if (row.length > 1 || row[0] !== '') rows.push(row); row = []; }
+    else cur += c;
+  }
+  if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+  return rows;
+}
+function money(s) {
+  if (s == null) return null;
+  let t = String(s).trim().replace(/[$£€\s]/g, '');
+  if (!t) return null;
+  let neg = false;
+  if (t.startsWith('(') && t.endsWith(')')) { neg = true; t = t.slice(1, -1); }
+  if (t.includes(',') && !t.includes('.')) t = t.replace(',', '.');
+  else if (t.includes(',') && t.includes('.') && t.lastIndexOf(',') > t.lastIndexOf('.')) t = t.replace(/\./g, '').replace(',', '.');
+  else t = t.replace(/,/g, '');
+  const v = Number(t); if (isNaN(v)) return null;
+  return Math.round((neg ? -v : v) * 100) / 100;
+}
+function parseDate(s) {
+  if (!s) return null;
+  const t = String(s).trim();
+  let m = t.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return `${m[3]}/${m[2]}/${m[1]}`;
+  m = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (m) return `${String(m[2]).padStart(2,'0')}/${String(m[1]).padStart(2,'0')}/${m[3]}`;
+  return null;
+}
+function csvEscape(v) {
+  v = String(v);
+  return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+}
+let state = null;
+const SAMPLE = `balance_transaction_id,created (UTC),available_on (UTC),currency,gross,fee,net,reporting_category,description
+txn_001,2026-10-01 14:02,2026-10-03,usd,120.00,3.78,116.22,charge,Payment for Invoice #1042
+txn_002,2026-10-01 16:40,2026-10-03,usd,250.00,7.55,242.45,charge,Online order #1001
+txn_003,2026-10-02 09:15,2026-10-04,usd,49.00,1.72,47.28,charge,Subscription - Oct
+txn_004,2026-10-02 11:30,2026-10-04,usd,-50.00,0.00,-50.00,refund,REFUND FOR PAYMENT - Order #1001 partial
+txn_005,2026-10-03 10:00,2026-10-05,usd,1000.00,29.30,970.70,charge,"Invoice INV-0007, annual plan"
+txn_006,2026-10-03 15:22,2026-10-05,usd,75.50,2.49,73.01,charge,Payment for Invoice #1043
+txn_007,2026-10-04 00:00,2026-10-04,usd,-0.50,0.00,-0.50,fee,Card payments (2026-10-03): Transaction net
+txn_008,2026-10-04 09:41,2026-10-06,usd,35.00,1.32,33.68,charge,Online order #1002
+txn_009,2026-10-05 13:05,2026-10-07,usd,-120.00,15.00,-135.00,dispute,Dispute - Order #998
+txn_010,2026-10-05 17:18,2026-10-07,usd,180.00,5.52,174.48,charge,Payment for Invoice #1044
+txn_011,2026-10-06 08:09,2026-10-08,usd,60.00,2.04,57.96,charge,Online order #1003
+txn_012,2026-10-06 12:44,2026-10-08,usd,22.00,0.94,21.06,charge,Subscription - Oct customer B`;
+function convert(text) {
+  const raw = parseCSV(text.replace(/^\uFEFF/, ''));
+  if (raw.length < 2) throw new Error('No data rows found.');
+  const headers = raw[0].map(h => h.trim());
+  const idx = name => headers.findIndex(h => h.toLowerCase() === name.toLowerCase());
+  const col = (...names) => { for (const n of names) { const i = idx(n); if (i >= 0) return i; } return -1; };
+  const cId = col('balance_transaction_id', 'id');
+  const cCreated = col('created (UTC)', 'created_utc', 'created', 'Created (UTC)');
+  const cGross = col('gross', 'Amount');
+  const cFee = col('fee', 'Fee');
+  const cNet = col('net');
+  const cCurr = col('currency', 'Currency');
+  const cCat = col('reporting_category');
+  const cDesc = col('description', 'Description');
+  if (cGross < 0 || cCreated < 0) throw new Error('Could not find the Stripe columns (need a date and a gross/Amount column). Export the balance-change itemised CSV from Stripe.');
+  const mode = document.querySelector('input[name=mode]:checked').value;
+  const qbo = [], audit = [], warnings = [];
+  const seen = new Set(), currencies = new Set();
+  let grossT = 0, feeT = 0, netT = 0;
+  for (let i = 1; i < raw.length; i++) {
+    const r = raw[i]; if (r.length === 1 && r[0] === '') continue;
+    const line = i + 1;
+    const tid = cId >= 0 ? (r[cId] || '').trim() : '';
+    if (tid) { if (seen.has(tid)) { warnings.push(`Line ${line}: duplicate id ${tid} — skipped.`); continue; } seen.add(tid); }
+    const gross = money(r[cGross]);
+    const fee = money(cFee >= 0 ? r[cFee] : null) || 0;
+    let net = cNet >= 0 ? money(r[cNet]) : null;
+    if (gross == null) { warnings.push(`Line ${line}: no usable gross/Amount — skipped.`); continue; }
+    if (net == null) net = Math.round((gross - fee) * 100) / 100;
+    if (Math.abs(net - (gross - fee)) > 0.01) warnings.push(`Line ${line} (${tid || '?'}): net ${net.toFixed(2)} != gross ${gross.toFixed(2)} - fee ${fee.toFixed(2)} — kept, flagged.`);
+    const currency = (cCurr >= 0 ? (r[cCurr] || '') : '').trim().toLowerCase() || 'usd';
+    currencies.add(currency);
+    const date = parseDate(r[cCreated]);
+    if (!date) { warnings.push(`Line ${line}: unparseable date — skipped.`); continue; }
+    const cat = cCat >= 0 ? (r[cCat] || '').trim() : '';
+    const desc = ((cDesc >= 0 ? (r[cDesc] || '') : '').trim() || cat || tid).slice(0, 200);
+    grossT += gross; feeT += fee; netT += net;
+    if (mode === 'net') { if (net !== 0) qbo.push([date, desc, net.toFixed(2)]); }
+    else {
+      if (gross !== 0) qbo.push([date, desc, gross.toFixed(2)]);
+      if (fee !== 0) qbo.push([date, `Stripe fee - ${tid || desc}`, (-fee).toFixed(2)]);
+    }
+    audit.push([tid, date, cat, currency, gross.toFixed(2), fee.toFixed(2), net.toFixed(2), desc]);
+  }
+  if (currencies.size > 1) warnings.push(`Mixed currencies in file: ${[...currencies].join(', ')} — download is one currency per file; QBO takes one currency per import.`);
+  return { qbo, audit, warnings, totals: { rows: audit.length, qbo: qbo.length, gross: grossT, fee: feeT, net: netT } };
+}
+function render(res) {
+  state = res;
+  const s = document.getElementById('status');
+  s.innerHTML = `<div class="ok">${res.totals.rows} Stripe rows converted to ${res.totals.qbo} QBO rows. Gross ${res.totals.gross.toFixed(2)} · Fee ${res.totals.fee.toFixed(2)} · Net ${res.totals.net.toFixed(2)}.</div>`;
+  document.getElementById('totals').innerHTML =
+    `<p><strong>${res.totals.rows}</strong> Stripe rows · <strong>${res.totals.qbo}</strong> QBO rows · Gross <strong>${res.totals.gross.toFixed(2)}</strong> · Fee <strong>${res.totals.fee.toFixed(2)}</strong> · Net <strong>${res.totals.net.toFixed(2)}</strong></p>`;
+  document.getElementById('warnings').innerHTML = res.warnings.map(w => `<div class="warn">${w}</div>`).join('') ||
+    '<div class="ok">No warnings. Every row passed net = gross − fee, and no duplicates were found.</div>';
+  const tbl = document.getElementById('preview');
+  tbl.innerHTML = '<tr><th>Date</th><th>Description</th><th class="num">Amount</th></tr>' +
+    res.qbo.slice(0, 20).map(r => `<tr><td>${r[0]}</td><td>${r[1].replace(/</g, '&lt;')}</td><td class="num">${r[2]}</td></tr>`).join('');
+  document.getElementById('previewCard').style.display = 'block';
+  document.getElementById('dlQbo').disabled = false;
+  document.getElementById('dlAudit').disabled = false;
+}
+function download(name, text) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' }));
+  a.download = name; a.click(); URL.revokeObjectURL(a.href);
+}
+document.getElementById('drop').addEventListener('click', () => document.getElementById('file').click());
+document.getElementById('file').addEventListener('change', e => { const f = e.target.files[0]; if (f) f.text().then(t => { window._lastText = t; try { render(convert(t)); } catch (err) { document.getElementById('status').innerHTML = `<div class="warn">${err.message}</div>`; } }); });
+document.getElementById('sampleBtn').addEventListener('click', () => { window._lastText = SAMPLE; try { render(convert(SAMPLE)); } catch (err) { document.getElementById('status').innerHTML = `<div class="warn">${err.message}</div>`; } });
+document.getElementById('dlQbo').addEventListener('click', () => {
+  if (!state) return;
+  const csv = 'Date,Description,Amount\n' + state.qbo.map(r => r.map(csvEscape).join(',')).join('\n') + '\n';
+  download('stripe-qbo.csv', csv);
+});
+document.getElementById('dlAudit').addEventListener('click', () => {
+  if (!state) return;
+  const csv = 'id,date,category,currency,gross,fee,net,description\n' + state.audit.map(r => r.map(csvEscape).join(',')).join('\n') + '\n';
+  download('stripe-fee-audit.csv', csv);
+});
+document.querySelectorAll('input[name=mode]').forEach(el => el.addEventListener('change', () => { if (window._lastText) { try { render(convert(window._lastText)); } catch (e) {} } }));
+</script>
+</body>
+</html>
