@@ -1,0 +1,25 @@
+/* themes.css — layout for the side-strip theme system. Load after scenes.css. */
+:root { --band: 3vw; --gut: clamp(14px, 2.4vw, 36px); }
+@media (max-width: 760px) { :root { --band: 3vw; --gut: 14px; } }
+#themes { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+/* content lives in the centre; the strips on each side belong to the other themes */
+.scene, .marquee, footer { clip-path: inset(0 var(--band)); }
+.scene { color: var(--fg); }
+.scene + .scene { border-top: 0; }
+.marquee { --fg: var(--bone); --accent: #cdb77c; --line: rgba(239, 231, 216, .16); color: var(--bone); }
+footer { color: var(--bone); --line: rgba(239, 231, 216, .16); }
+.scene--research { padding-inline: var(--band); }
+.stage__head, .track, .research__after { padding-inline: var(--gut); }
+@media (max-width: 760px) {
+  .scene--research { padding-inline: var(--pad); }
+  .stage__head, .track, .research__after { padding-inline: 0; }
+}
+
+body::before { left: var(--band); right: var(--band); }
+
+body::before { display: none; }
+
+/* footer: the strips lie down as a sea along the bottom, so the footer text sits above it */
+:root { --sea: 84px; }
+@media (max-width: 760px) { :root { --sea: 64px; } }
+footer { clip-path: none; padding-bottom: calc(24px + var(--sea)); }
