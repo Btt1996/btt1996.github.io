@@ -111,6 +111,40 @@
   .card-media img.mago-thumb{object-position:top center}
   .face-nav{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;border:1px solid var(--line)}
   .face-about{width:120px;height:120px;border-radius:50%;object-fit:cover;display:block;margin:0 0 20px}
+
+  /* ---------- SOCIAL BUBBLES — one fixed row, two homes ----------
+     At the top of the page the row sits full-size under the hero tagline.
+     It is driven by the same --hero-p as the name mark: on scroll it glides
+     up, shrinks, and parks under the pinned name for the rest of the page,
+     then returns to the hero at the top. --bub-y (the tagline's bottom edge
+     in document px, +14 gap) is measured by the script before </body>. */
+  .social-bubbles{--bub-y:calc(var(--y0,46vh) + var(--mark-h,12vw) + 172px);position:fixed;top:0;left:0;z-index:50;display:flex;gap:10px;pointer-events:none;transform-origin:0 0;transform:translate3d(var(--pad),calc((1 - var(--hero-p,0)) * var(--bub-y) + var(--hero-p,0) * (var(--pad) + var(--mark-h,12vw) * var(--s1,.1) + 10px)),0) scale(calc(1 - var(--hero-p,0) * .36));will-change:transform}
+  html.js:not(.is-loaded) .social-bubbles{visibility:hidden}
+  .social-bubbles a{pointer-events:auto;display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:50%;color:var(--fg);background:color-mix(in srgb, var(--fg) 7%, transparent);border:1px solid color-mix(in srgb, var(--fg) 30%, transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 10px 24px rgba(0,0,0,.28);text-decoration:none;animation:bubBob 4.4s ease-in-out infinite;transition:background-color .25s ease,border-color .25s ease,color .25s ease}
+  .social-bubbles a:nth-child(2){animation-delay:.5s}
+  .social-bubbles a:nth-child(3){animation-delay:1s}
+  .social-bubbles a:nth-child(4){animation-delay:1.5s}
+  .social-bubbles a:nth-child(5){animation-delay:2s}
+  .social-bubbles a:hover{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb, var(--accent) 14%, transparent)}
+  .social-bubbles svg{display:block}
+  @keyframes bubBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  @media (max-width:760px){.social-bubbles{gap:8px}.social-bubbles a{width:38px;height:38px}}
+  @media (prefers-reduced-motion: reduce){
+    .social-bubbles{transform:translate3d(var(--pad),calc(var(--pad) + var(--mark-h,12vw) * var(--s1,.1) + 10px),0) scale(.64) !important}
+    .social-bubbles a{animation:none !important}
+  }
+  /* quiet Patreon line in the hero, under the actions */
+  .support-line{margin:4px 0 0;font:400 .85rem/1.4 var(--f-mono)}
+  .support-line a{display:inline-flex;align-items:center;gap:8px;color:color-mix(in srgb, currentColor 66%, transparent);text-decoration:none;border-bottom:1px solid color-mix(in srgb, currentColor 35%, transparent);padding-bottom:2px;transition:color .25s ease,border-color .25s ease}
+  .support-line a:hover{color:var(--accent);border-color:var(--accent)}
+  .support-line svg{flex:none}
+  /* footer Patreon bubble + line */
+  .footer-support{display:flex;align-items:center;gap:14px;margin-bottom:26px}
+  .footer-support a.bubble{display:grid;place-items:center;width:54px;height:54px;flex:none;border-radius:50%;color:var(--bone);background:rgba(239,231,216,.07);border:1px solid rgba(239,231,216,.3);text-decoration:none;animation:bubBob 4.4s ease-in-out infinite;transition:border-color .25s ease,color .25s ease,background-color .25s ease}
+  .footer-support a.bubble:hover{border-color:#cdb77c;color:#cdb77c;background:rgba(205,183,124,.12)}
+  .footer-support a.txt{font:400 .95rem/1.4 var(--f-mono);color:color-mix(in srgb, var(--bone) 78%, transparent);text-decoration:none;border-bottom:1px solid rgba(239,231,216,.3);padding-bottom:2px;transition:color .25s ease,border-color .25s ease}
+  .footer-support a.txt:hover{color:#cdb77c;border-color:#cdb77c}
+  @media (prefers-reduced-motion: reduce){.footer-support a.bubble{animation:none}}
 </style>
 </head>
 <body data-mood="forest" data-scene="top">
@@ -118,6 +152,13 @@
 <canvas aria-hidden="true" id="field"></canvas>
 <div aria-hidden="true" id="loader"><canvas id="storm"></canvas><div class="loader__name" id="loaderName">Ahmed Taboubi</div></div>
 <h1 class="mark" id="mark"><a href="#top">Ahmed Taboubi</a></h1>
+<nav aria-label="Ahmed Taboubi on social platforms" class="social-bubbles">
+<a aria-label="GitHub" href="https://github.com/Btt1996" rel="noreferrer" target="_blank"><svg aria-hidden="true" fill="currentColor" focusable="false" height="21" viewBox="0 0 24 24" width="21"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 1.695.42.42.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
+<a aria-label="X" href="https://x.com/taboubiahmed" rel="noreferrer" target="_blank"><svg aria-hidden="true" fill="currentColor" focusable="false" height="19" viewBox="0 0 24 24" width="19"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a>
+<a aria-label="Patreon" href="https://www.patreon.com/c/AhmedTaboubi" rel="noreferrer" target="_blank"><svg aria-hidden="true" fill="currentColor" focusable="false" height="20" viewBox="0 0 24 24" width="20"><path d="M4 22V2h7c4.97 0 9 3.58 9 8s-4.03 8-9 8H8v4H4zm4-15.5h3.2c2.1 0 3.8 1.57 3.8 3.5s-1.7 3.5-3.8 3.5H8v-7z" fill-rule="evenodd"/></svg></a>
+<a aria-label="ORCID" href="https://orcid.org/0009-0003-2129-0983" rel="noreferrer" target="_blank"><svg aria-hidden="true" fill="none" focusable="false" height="23" viewBox="0 0 24 24" width="23"><circle cx="12" cy="12" r="9.2" stroke="currentColor" stroke-width="1.7"/><text fill="currentColor" font-size="7.6" font-weight="700" style="font-family:'Schibsted Grotesk',sans-serif" text-anchor="middle" x="12" y="15.3">iD</text></svg></a>
+<a aria-label="LinkedIn" href="https://www.linkedin.com/in/ahmedbtt" rel="noreferrer" target="_blank"><svg aria-hidden="true" fill="currentColor" focusable="false" height="20" viewBox="0 0 24 24" width="20"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"/></svg></a>
+</nav>
 <header class="nav">
 <img class="face-nav" src="assets/portrait.jpg" alt="Portrait of Ahmed Taboubi" width="48" height="48">
 <span class="nav__sub">Béja, TN — Portfolio</span>
@@ -150,6 +191,7 @@
 <a class="btn btn-primary" href="https://github.com/Btt1996" rel="noreferrer" target="_blank">GitHub profile ↗</a>
 <a class="btn" href="https://btt1996.github.io" rel="noreferrer" target="_blank">Previous site ↗</a>
 </div>
+<p class="support-line"><a href="https://www.patreon.com/c/AhmedTaboubi" rel="noreferrer" target="_blank"><svg aria-hidden="true" fill="currentColor" focusable="false" height="13" viewBox="0 0 24 24" width="13"><path d="M4 22V2h7c4.97 0 9 3.58 9 8s-4.03 8-9 8H8v4H4zm4-15.5h3.2c2.1 0 3.8 1.57 3.8 3.5s-1.7 3.5-3.8 3.5H8v-7z" fill-rule="evenodd"/></svg>Support me here</a></p>
 <p aria-hidden="true" class="scroll-cue">Scroll — the page moves with you <i>↓</i></p>
 </div>
 <dl data-parallax="-0.06" style="margin:0">
@@ -511,6 +553,10 @@
 </section>
 </main>
 <footer>
+<div class="footer-support">
+<a aria-label="Patreon — support Ahmed Taboubi" class="bubble" href="https://www.patreon.com/c/AhmedTaboubi" rel="noreferrer" target="_blank"><svg aria-hidden="true" fill="currentColor" focusable="false" height="26" viewBox="0 0 24 24" width="26"><path d="M4 22V2h7c4.97 0 9 3.58 9 8s-4.03 8-9 8H8v4H4zm4-15.5h3.2c2.1 0 3.8 1.57 3.8 3.5s-1.7 3.5-3.8 3.5H8v-7z" fill-rule="evenodd"/></svg></a>
+<a class="txt" href="https://www.patreon.com/c/AhmedTaboubi" rel="noreferrer" target="_blank">Support me here</a>
+</div>
 <div class="footer"><span>© <span id="year"></span> Ahmed Taboubi — Béja, Tunisia</span>
 <span>Mind · Cosmos · Machine Intelligence</span>
 <span>GitHub profile linked above</span></div>
@@ -845,6 +891,26 @@
     });
   })();
 
+</script>
+<script>
+/* Social bubbles: measure the hero tagline's bottom edge (transform-free,
+   via the offset chain) so the fixed bubble row can park exactly under it
+   in the hero and glide to the pinned header with --hero-p. */
+(function(){
+  var tag=document.querySelector('.hero-tag');
+  if(!tag) return;
+  var root=document.documentElement;
+  function measure(){
+    var y=0, el=tag;
+    while(el){ y+=el.offsetTop; el=el.offsetParent; }
+    root.style.setProperty('--bub-y', Math.round(y + tag.offsetHeight + 14) + 'px');
+  }
+  measure();
+  window.addEventListener('load', measure);
+  window.addEventListener('resize', function(){ clearTimeout(measure.t); measure.t=setTimeout(measure, 120); });
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+  setTimeout(measure, 1200);
+})();
 </script>
 </body>
 </html>
