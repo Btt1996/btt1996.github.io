@@ -44,7 +44,7 @@
     root.style.setProperty('--y0', Math.round(vh * (phone.matches ? .5 : .46)) + 'px');
     if (mark) { // layout width ignores transforms -> target ~150px wide when pinned
       const w = mark.offsetWidth || 1;
-      root.style.setProperty('--s1', clamp((phone.matches ? 118 : 156) / w, .06, 1).toFixed(4));
+      root.style.setProperty('--s1', clamp((phone.matches ? 150 : 190) / w, .06, 1).toFixed(4));
     }
     pins.forEach(pin => {
       const track = pin.querySelector('.track'), stage = pin.querySelector('.pin__stage');

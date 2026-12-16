@@ -21,7 +21,7 @@
   window.fitMark = fit;
 
   const fontsReady = () => Promise.race([
-    (document.fonts && document.fonts.load ? document.fonts.load('400 100px "League Gothic"', 'AHMED') : Promise.resolve()).catch(() => {}),
+    (document.fonts && document.fonts.load ? document.fonts.load('400 100px "BT Flow Sans"', 'AHMED') : Promise.resolve()).catch(() => {}),
     new Promise(r => setTimeout(r, 900))
   ]);
   const finish = () => { fit(); root.classList.add('is-loaded'); if (L) L.remove(); window.dispatchEvent(new Event('loader:done')); };
@@ -39,9 +39,9 @@
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
   const THEMES = [
-    { bg: '#0d1713', ac: '#cdb77c', f: '"League Gothic"' }, { bg: '#e8dfcf', ac: '#8f2740', f: '"Bodoni Moda"' },
-    { bg: '#0b1747', ac: '#ffc857', f: '"Fraunces"' },      { bg: '#cfd2d4', ac: '#e4572e', f: '"Unbounded"' },
-    { bg: '#a8492a', ac: '#f4d58d', f: '"DM Serif Display"' }, { bg: '#dbe6f3', ac: '#1d4ed8', f: '"Newsreader"' }
+    { bg: '#0d1713', ac: '#cdb77c', f: '"BT Flow Sans"' }, { bg: '#e8dfcf', ac: '#8f2740', f: '"BT Flow Sans"' },
+    { bg: '#0b1747', ac: '#ffc857', f: '"BT Flow Sans"' },      { bg: '#cfd2d4', ac: '#e4572e', f: '"BT Flow Sans"' },
+    { bg: '#a8492a', ac: '#f4d58d', f: '"BT Flow Sans"' }, { bg: '#dbe6f3', ac: '#1d4ed8', f: '"BT Flow Sans"' }
   ];
   const PAL = [[205, 183, 124], [255, 200, 87], [232, 223, 207], [228, 87, 46], [214, 120, 80], [110, 150, 255]], BONE = [239, 231, 216];
   const rgb = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
@@ -102,7 +102,7 @@
         ctx.save(); ctx.translate(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r * .75); ctx.rotate(ang * 1.7);
         ctx.globalAlpha = .95; ctx.fillStyle = th.bg; ctx.fillRect(-s * .6, -s * .4, s * 1.2, s * .8);
         ctx.strokeStyle = th.ac; ctx.lineWidth = 1.5; ctx.strokeRect(-s * .6, -s * .4, s * 1.2, s * .8);
-        ctx.fillStyle = th.ac; ctx.font = `${s * .42}px ${th.f}, serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('Aa', 0, 0);
+        ctx.fillStyle = th.ac; ctx.font = `${s * .42}px ${th.f}, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('Aa', 0, 0);
         ctx.restore();
       });
     }
@@ -141,7 +141,8 @@
       travel = true;
       fit(); const r = mark.getBoundingClientRect();
       L.style.backgroundColor = 'transparent';
-      place(r.left, r.top);
+      const logo = mark.querySelector('.bt-logo--mark');
+      place(r.left + (logo ? logo.getBoundingClientRect().width + (parseFloat(getComputedStyle(mark).columnGap) || 0) : 0), r.top);
       const t1 = performance.now(); // spread-out waves settle into the resting side strips
       (function settle() { const u = clamp((performance.now() - t1) / 1500); window.__bandBoost = 1 - inOut(u); if (u < 1) requestAnimationFrame(settle); })();
     }
