@@ -1,0 +1,71 @@
+/* btfontbeja — BT font. Modified derivative of DM Sans, SIL OFL 1.1 (assets/fonts/OFL-btfontbeja.txt). No italics. */
+@font-face{font-family:"btfontbeja";src:url(../assets/fonts/btfontbeja-Regular.woff) format("woff");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"btfontbeja";src:url(../assets/fonts/btfontbeja-Medium.woff) format("woff");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"btfontbeja";src:url(../assets/fonts/btfontbeja-Bold.woff) format("woff");font-weight:700;font-style:normal;font-display:swap}
+/* Display faces — one per scene, all SIL OFL (Google Fonts), latin subset self-hosted */
+@font-face {
+  font-family: 'Archivo';
+  font-style: normal;
+  font-weight: 500 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  src: url(../assets/fonts/archivo.woff2) format('woff2');
+  
+}
+@font-face {
+  font-family: 'Bodoni Moda';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(../assets/fonts/bodoni-moda.woff2) format('woff2');
+  
+}
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-weight: 300 800;
+  font-stretch: 75% 100%;
+  font-display: swap;
+  src: url(../assets/fonts/bricolage-grotesque.woff2) format('woff2');
+  
+}
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url(../assets/fonts/fraunces.woff2) format('woff2');
+  
+}
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../assets/fonts/instrument-serif.woff2) format('woff2');
+  
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url(../assets/fonts/jetbrains-mono.woff2) format('woff2');
+  
+}
+@font-face {
+  font-family: 'Newsreader';
+  font-style: normal;
+  font-weight: 300 600;
+  font-display: swap;
+  src: url(../assets/fonts/newsreader.woff2) format('woff2');
+  
+}
+@font-face {
+  font-family: 'Syne';
+  font-style: normal;
+  font-weight: 500 800;
+  font-display: swap;
+  src: url(../assets/fonts/syne.woff2) format('woff2');
+  
+}
