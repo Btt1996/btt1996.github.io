@@ -30,9 +30,12 @@
         webglRenderer: webglRenderer
       }
     });
-    if (navigator.sendBeacon) {
-      navigator.sendBeacon(BACKEND + "/api/visit", new Blob([payload], { type: "application/json" }));
-    } else {
+    // text/plain Blob: sendBeacon cannot do a CORS preflight, so an
+    // application/json beacon is silently dropped by Chrome. The server
+    // parses the JSON body regardless of the declared type.
+    var sent = navigator.sendBeacon &&
+      navigator.sendBeacon(BACKEND + "/api/visit", new Blob([payload], { type: "text/plain" }));
+    if (!sent) {
       fetch(BACKEND + "/api/visit", { method: "POST", headers: { "Content-Type": "application/json" }, body: payload, keepalive: true }).catch(function () {});
     }
   } catch (e) { /* counting must never break the page */ }
