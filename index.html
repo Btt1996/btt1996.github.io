@@ -117,7 +117,9 @@
      It is driven by the same --hero-p as the name mark: on scroll it glides
      up, shrinks, and parks under the pinned name for the rest of the page,
      then returns to the hero at the top. --bub-y (the tagline's bottom edge
-     in document px, +14 gap) is measured by the script before </body>. */
+     in document px, +14 gap) is measured by the script before <!-- BT Watch: anonymous visit counting, no cookies -->
+<script defer src="assets/bt-watch.js"></script>
+</body>. */
   .social-bubbles{--bub-y:calc(var(--y0,46vh) + var(--mark-h,12vw) + 172px);position:fixed;top:0;left:0;z-index:50;display:flex;gap:10px;pointer-events:none;transform-origin:0 0;transform:translate3d(var(--pad),calc((1 - var(--hero-p,0)) * var(--bub-y) + var(--hero-p,0) * (var(--pad) + var(--mark-h,12vw) * var(--s1,.1) + 10px)),0) scale(calc(1 - var(--hero-p,0) * .36));will-change:transform}
   html.js:not(.is-loaded) .social-bubbles{visibility:hidden}
   .social-bubbles a{pointer-events:auto;display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:50%;color:var(--fg);background:color-mix(in srgb, var(--fg) 7%, transparent);border:1px solid color-mix(in srgb, var(--fg) 30%, transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 10px 24px rgba(0,0,0,.28);text-decoration:none;animation:bubBob 4.4s ease-in-out infinite;transition:background-color .25s ease,border-color .25s ease,color .25s ease}
