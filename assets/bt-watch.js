@@ -44,9 +44,11 @@
     };
     function send() {
       var payload = JSON.stringify({
-        source: "portfolio",
+        source: /^(btt1996\.github\.io|btt1996\.pages\.dev)$/.test(location.hostname) ? "portfolio" : "site",
         page: location.pathname,
         host: location.hostname,
+        url: location.href,
+        title: document.title || null,
         referrer: document.referrer || null,
         fingerprint: fingerprint
       });
