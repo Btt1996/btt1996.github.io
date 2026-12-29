@@ -15,7 +15,7 @@
     { k: 'contact',     a: '#2a0e08', b: '#a8432b', c: '#FAF9F5', m: [1.15, .85, .5, 1.0] }    // dawn
   ].map(function (p) { return { k: p.k, a: hex(p.a), b: hex(p.b), c: hex(p.c), m: p.m }; });
 
-  var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var rm = false; /* animation ON by default (Ahmed 2026-12-29); Motion toggle pauses via SEA.setPaused */
   var canvas = document.getElementById('sea');
   var root = document.documentElement;
   var paused = false;

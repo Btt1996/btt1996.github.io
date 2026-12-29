@@ -6,11 +6,12 @@
   var $$ = function (s, c) { return Array.prototype.slice.call((c || doc).querySelectorAll(s)); };
   var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
   var lerp = function (a, b, t) { return a + (b - a) * t; };
-  var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* Ahmed 2026-12-29: animation ON by default in every BT app/website, even under
+     OS prefers-reduced-motion. The Motion toggle is the only off switch, and it
+     does not persist across visits — every load starts with motion on. */
+  var RM = false;
   var CAN_HOVER = window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches;
-  if (RM) root.classList.add('rm');
   var motionOff = false;
-  try { motionOff = localStorage.getItem('bt-motion') === 'off'; } catch (e) { }
   function applyMotion() {
     root.classList.toggle('motion-off', motionOff);
     var btn = document.getElementById('motionToggle');
@@ -26,7 +27,6 @@
     var btn = document.getElementById('motionToggle');
     if (btn) btn.addEventListener('click', function () {
       motionOff = !motionOff;
-      try { localStorage.setItem('bt-motion', motionOff ? 'off' : 'on'); } catch (e) { }
       applyMotion();
     });
     applyMotion();
@@ -104,11 +104,13 @@
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
-        if (!e.isIntersecting) return;
+        /* reveal on enter, and also if already scrolled past (anchor jump /
+           scroll restoration) so nothing stays stuck invisible */
+        if (!e.isIntersecting && e.boundingClientRect.bottom >= 0) return;
         e.target.classList.add('in'); io.unobserve(e.target);
         var c = e.target.querySelector && e.target.querySelector('[data-count]'); if (c) countUp(c);
       });
-    }, { threshold: .12, rootMargin: '0px 0px -6% 0px' });
+    }, { threshold: .12, rootMargin: '100000px 0px -6% 0px' }); /* huge top margin: already-passed elements count as entered */
     revealEls.forEach(function (e) { io.observe(e); });
   } else revealEls.forEach(function (e) { e.classList.add('in'); });
 

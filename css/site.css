@@ -414,21 +414,8 @@ html.no-pin .rprog{display:none}
 .reader__pager{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.7rem var(--gut);border-top:1px solid var(--line);font-size:.85rem;color:var(--ink-2)}
 .reader button:disabled{opacity:.35;pointer-events:none}
 
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;transition-delay:0s!important}
-  .grain{display:none}
-  html.js [data-reveal],html.js [data-split] .sc{opacity:1;transform:none}
-  .hn .ch{transform:none}
-  .about__pin{height:auto}.about__sticky{position:static;height:auto;padding-block:8rem 2rem}
-  .manifesto .mw{opacity:1}
-  .act{position:relative;top:auto;margin-bottom:1.4rem}
-}
-html.rm .about__pin{height:auto}
-html.rm .about__sticky{position:static;height:auto;padding-block:8rem 2rem}
-html.rm .manifesto .mw{opacity:1}
-html.rm .act{position:relative;top:auto;margin-bottom:1.4rem}
-html.rm .hn .ch{animation:none;transform:none}
-html.rm .hero__badge{animation:none;opacity:1}
+/* Animation ON by default even under OS prefers-reduced-motion (Ahmed 2026-12-29).
+   The Motion toggle (html.motion-off, below) is the only off switch. */
 
 html.js:not(.ready) .hn .ch,html.js:not(.ready) .hero__badge{animation-play-state:paused}
 @media (max-width:700px){.hero__name{font-size:11.4vw}.hn--b{margin-left:.2rem}}
